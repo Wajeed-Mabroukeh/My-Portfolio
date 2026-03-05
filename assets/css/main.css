@@ -811,8 +811,14 @@ a.back-to-top:hover, a.back-to-top:focus {
   scrollbar-width: none;
   -ms-overflow-style: none;
   padding: 4px 0 12px;
+  scroll-padding-left: 12px;
+  scroll-padding-right: 12px;
   margin-left: 0;
   margin-right: 0;
+}
+
+#portfolio.portfolio-horizontal.is-touch-dragging {
+  scroll-snap-type: none;
 }
 
 #portfolio.portfolio-horizontal .mix {
@@ -922,8 +928,34 @@ a.back-to-top:hover, a.back-to-top:focus {
   }
 
   .portfolio-slider-wrap {
-    padding-left: 8px;
-    padding-right: 8px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .portfolio-arrow {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .portfolio-slider-wrap {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .portfolio-slider-wrap .portfolio-arrow {
+    display: none !important;
+  }
+
+  #portfolio.portfolio-horizontal {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .shot-item .overlay {
+    display: none;
   }
 }
 
@@ -978,12 +1010,14 @@ a.back-to-top:hover, a.back-to-top:focus {
   top: 0;
   background: rgba(0, 180, 217, 0.6);
   opacity: 0;
+  pointer-events: none;
   -webkit-transition: all 0.5s ease-in-out;
   transition: all 0.5s ease-in-out;
 }
 
 .shot-item:hover .overlay {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .portfolio-item .project-title {

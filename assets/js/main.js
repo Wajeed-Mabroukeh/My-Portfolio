@@ -15,17 +15,32 @@
     var $prevArrow = $('.portfolio-arrow-prev');
     var $nextArrow = $('.portfolio-arrow-next');
     var EDGE_THRESHOLD = 16;
+    var dragState = {
+      active: false,
+      dragging: false,
+      startX: 0,
+      startY: 0,
+      startScrollLeft: 0,
+      suppressClick: false
+    };
+    var clearDragClickTimer = null;
 
-    var visibleProjectCount = function() {
-      return $portfolioTrack.find('.mix:visible').length;
+    var getVisibleProjects = function() {
+      return $portfolioTrack.find('.mix:visible');
     };
 
     var getSlideStep = function() {
-      var $firstVisibleCard = $portfolioTrack.find('.mix:visible').first();
+      var $visibleCards = getVisibleProjects();
+      var $firstVisibleCard = $visibleCards.first();
       if (!$firstVisibleCard.length) {
         return 360;
       }
-      return $firstVisibleCard.outerWidth(true);
+
+      if ($visibleCards.length > 1) {
+        return Math.round($visibleCards.eq(1).position().left - $firstVisibleCard.position().left);
+      }
+
+      return Math.round($firstVisibleCard.outerWidth(true));
     };
 
     var updatePortfolioArrows = function() {
@@ -34,10 +49,10 @@
         return;
       }
 
-      var enableArrows = visibleProjectCount() > 3;
-      $portfolioSlider.toggleClass('has-arrows', enableArrows);
+      var hasOverflow = (track.scrollWidth - track.clientWidth) > EDGE_THRESHOLD;
+      $portfolioSlider.toggleClass('has-arrows', hasOverflow);
 
-      if (!enableArrows) {
+      if (!hasOverflow) {
         $portfolioTrack.stop(true);
         $portfolioTrack.scrollLeft(0);
         $prevArrow.addClass('is-disabled');
@@ -51,6 +66,95 @@
 
       $prevArrow.toggleClass('is-disabled', !canScrollLeft);
       $nextArrow.toggleClass('is-disabled', !canScrollRight);
+    };
+
+    var getTouchPoint = function(event) {
+      if (!event) {
+        return null;
+      }
+
+      if (event.touches && event.touches.length) {
+        return event.touches[0];
+      }
+
+      if (event.changedTouches && event.changedTouches.length) {
+        return event.changedTouches[0];
+      }
+
+      return null;
+    };
+
+    var finishTouchDrag = function() {
+      if (!dragState.active) {
+        return;
+      }
+
+      if (dragState.dragging) {
+        dragState.suppressClick = true;
+        window.clearTimeout(clearDragClickTimer);
+        clearDragClickTimer = window.setTimeout(function() {
+          dragState.suppressClick = false;
+        }, 180);
+      }
+
+      dragState.active = false;
+      dragState.dragging = false;
+      $portfolioTrack.removeClass('is-touch-dragging');
+      updatePortfolioArrows();
+    };
+
+    var startTouchDrag = function(event) {
+      var point = getTouchPoint(event);
+      if (!point) {
+        return;
+      }
+
+      dragState.active = true;
+      dragState.dragging = false;
+      dragState.startX = point.clientX;
+      dragState.startY = point.clientY;
+      dragState.startScrollLeft = $portfolioTrack.scrollLeft();
+      $portfolioTrack.addClass('is-touch-dragging');
+    };
+
+    var moveTouchDrag = function(event) {
+      var point;
+      var deltaX;
+      var deltaY;
+      var track = $portfolioTrack.get(0);
+
+      if (!dragState.active || !track) {
+        return;
+      }
+
+      point = getTouchPoint(event);
+      if (!point) {
+        return;
+      }
+
+      deltaX = point.clientX - dragState.startX;
+      deltaY = point.clientY - dragState.startY;
+
+      if (!dragState.dragging) {
+        if (Math.abs(deltaX) < 10) {
+          return;
+        }
+
+        if (Math.abs(deltaY) > Math.abs(deltaX)) {
+          dragState.active = false;
+          $portfolioTrack.removeClass('is-touch-dragging');
+          return;
+        }
+
+        dragState.dragging = true;
+      }
+
+      if (event.cancelable) {
+        event.preventDefault();
+      }
+
+      track.scrollLeft = dragState.startScrollLeft - deltaX;
+      updatePortfolioArrows();
     };
 
     var movePortfolio = function(direction) {
@@ -93,6 +197,27 @@
         updatePortfolioArrows();
       }, 350);
     });
+
+    $portfolioTrack.on('click', 'a', function(event) {
+      if (!dragState.suppressClick) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      dragState.suppressClick = false;
+    });
+
+    if ($portfolioTrack.get(0)) {
+      $portfolioTrack.get(0).addEventListener('touchstart', startTouchDrag, {
+        passive: true
+      });
+      $portfolioTrack.get(0).addEventListener('touchmove', moveTouchDrag, {
+        passive: false
+      });
+      $portfolioTrack.get(0).addEventListener('touchend', finishTouchDrag);
+      $portfolioTrack.get(0).addEventListener('touchcancel', finishTouchDrag);
+    }
 
     updatePortfolioArrows();
     window.setTimeout(updatePortfolioArrows, 120);
