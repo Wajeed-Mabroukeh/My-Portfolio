@@ -9,82 +9,25 @@
    ========================================================================== */
   $('#portfolio').mixItUp();
 
-  var $portfolioTrack = $('#portfolio.portfolio-horizontal');
+  var $portfolioTrack = $('.portfolio-scroll-viewport');
   if ($portfolioTrack.length) {
-    var $portfolioSlider = $('.portfolio-slider-wrap');
-    var $prevArrow = $('.portfolio-arrow-prev');
-    var $nextArrow = $('.portfolio-arrow-next');
-    var EDGE_THRESHOLD = 16;
     var dragState = {
       active: false,
       dragging: false,
+      pointerId: null,
       startX: 0,
       startY: 0,
       startScrollLeft: 0,
       suppressClick: false
     };
     var clearDragClickTimer = null;
+    var trackNode = $portfolioTrack.get(0);
 
-    var getVisibleProjects = function() {
-      return $portfolioTrack.find('.mix:visible');
+    var resetPortfolioScroll = function() {
+      $portfolioTrack.scrollLeft(0);
     };
 
-    var getSlideStep = function() {
-      var $visibleCards = getVisibleProjects();
-      var $firstVisibleCard = $visibleCards.first();
-      if (!$firstVisibleCard.length) {
-        return 360;
-      }
-
-      if ($visibleCards.length > 1) {
-        return Math.round($visibleCards.eq(1).position().left - $firstVisibleCard.position().left);
-      }
-
-      return Math.round($firstVisibleCard.outerWidth(true));
-    };
-
-    var updatePortfolioArrows = function() {
-      var track = $portfolioTrack.get(0);
-      if (!track) {
-        return;
-      }
-
-      var hasOverflow = (track.scrollWidth - track.clientWidth) > EDGE_THRESHOLD;
-      $portfolioSlider.toggleClass('has-arrows', hasOverflow);
-
-      if (!hasOverflow) {
-        $portfolioTrack.stop(true);
-        $portfolioTrack.scrollLeft(0);
-        $prevArrow.addClass('is-disabled');
-        $nextArrow.addClass('is-disabled');
-        return;
-      }
-
-      var maxScrollLeft = track.scrollWidth - track.clientWidth;
-      var canScrollLeft = track.scrollLeft > EDGE_THRESHOLD;
-      var canScrollRight = track.scrollLeft < (maxScrollLeft - EDGE_THRESHOLD);
-
-      $prevArrow.toggleClass('is-disabled', !canScrollLeft);
-      $nextArrow.toggleClass('is-disabled', !canScrollRight);
-    };
-
-    var getTouchPoint = function(event) {
-      if (!event) {
-        return null;
-      }
-
-      if (event.touches && event.touches.length) {
-        return event.touches[0];
-      }
-
-      if (event.changedTouches && event.changedTouches.length) {
-        return event.changedTouches[0];
-      }
-
-      return null;
-    };
-
-    var finishTouchDrag = function() {
+    var finishDrag = function() {
       if (!dragState.active) {
         return;
       }
@@ -99,103 +42,77 @@
 
       dragState.active = false;
       dragState.dragging = false;
-      $portfolioTrack.removeClass('is-touch-dragging');
-      updatePortfolioArrows();
+      dragState.pointerId = null;
+      $portfolioTrack.removeClass('is-dragging');
     };
 
-    var startTouchDrag = function(event) {
-      var point = getTouchPoint(event);
-      if (!point) {
+    var startDrag = function(event) {
+      if (!event || !trackNode) {
         return;
       }
 
       dragState.active = true;
       dragState.dragging = false;
-      dragState.startX = point.clientX;
-      dragState.startY = point.clientY;
-      dragState.startScrollLeft = $portfolioTrack.scrollLeft();
-      $portfolioTrack.addClass('is-touch-dragging');
+      dragState.pointerId = typeof event.pointerId === 'number' ? event.pointerId : null;
+      dragState.startX = event.clientX;
+      dragState.startY = event.clientY;
+      dragState.startScrollLeft = trackNode.scrollLeft;
+      $portfolioTrack.addClass('is-dragging');
+
+      if (typeof event.pointerId === 'number' && trackNode.setPointerCapture) {
+        trackNode.setPointerCapture(event.pointerId);
+      }
     };
 
-    var moveTouchDrag = function(event) {
-      var point;
+    var moveTrack = function(clientX, clientY, cancelEvent) {
       var deltaX;
       var deltaY;
-      var track = $portfolioTrack.get(0);
 
-      if (!dragState.active || !track) {
+      if (!dragState.active || !trackNode) {
         return;
       }
 
-      point = getTouchPoint(event);
-      if (!point) {
-        return;
-      }
-
-      deltaX = point.clientX - dragState.startX;
-      deltaY = point.clientY - dragState.startY;
+      deltaX = clientX - dragState.startX;
+      deltaY = clientY - dragState.startY;
 
       if (!dragState.dragging) {
-        if (Math.abs(deltaX) < 10) {
+        if (Math.abs(deltaX) < 8) {
           return;
         }
 
         if (Math.abs(deltaY) > Math.abs(deltaX)) {
-          dragState.active = false;
-          $portfolioTrack.removeClass('is-touch-dragging');
+          finishDrag();
           return;
         }
 
         dragState.dragging = true;
       }
 
-      if (event.cancelable) {
-        event.preventDefault();
+      if (cancelEvent && cancelEvent.cancelable) {
+        cancelEvent.preventDefault();
       }
 
-      track.scrollLeft = dragState.startScrollLeft - deltaX;
-      updatePortfolioArrows();
+      trackNode.scrollLeft = dragState.startScrollLeft - deltaX;
     };
 
-    var movePortfolio = function(direction) {
-      var track = $portfolioTrack.get(0);
-      if (!track || !$portfolioSlider.hasClass('has-arrows')) {
+    var moveDrag = function(event) {
+      if (!event) {
         return;
       }
-      var maxScrollLeft = track.scrollWidth - track.clientWidth;
-      var target = track.scrollLeft + (direction * getSlideStep());
-      if (target < 0) {
-        target = 0;
+
+      if (dragState.pointerId !== null && event.pointerId !== dragState.pointerId) {
+        return;
       }
-      if (target > maxScrollLeft) {
-        target = maxScrollLeft;
-      }
-      $portfolioTrack.stop().animate({
-        scrollLeft: target
-      }, 300, updatePortfolioArrows);
+
+      moveTrack(event.clientX, event.clientY, event);
     };
 
-    $prevArrow.on('click', function() {
-      movePortfolio(-1);
-    });
-
-    $nextArrow.on('click', function() {
-      movePortfolio(1);
-    });
-
-    $portfolioTrack.on('scroll', updatePortfolioArrows);
     $portfolioTrack.on('mixEnd', function() {
-      window.setTimeout(updatePortfolioArrows, 80);
-    });
-    $(window).on('resize', function() {
-      window.setTimeout(updatePortfolioArrows, 80);
+      window.setTimeout(resetPortfolioScroll, 80);
     });
 
     $('.controls .filter').on('click', function() {
-      window.setTimeout(function() {
-        $portfolioTrack.scrollLeft(0);
-        updatePortfolioArrows();
-      }, 350);
+      window.setTimeout(resetPortfolioScroll, 350);
     });
 
     $portfolioTrack.on('click', 'a', function(event) {
@@ -208,19 +125,57 @@
       dragState.suppressClick = false;
     });
 
-    if ($portfolioTrack.get(0)) {
-      $portfolioTrack.get(0).addEventListener('touchstart', startTouchDrag, {
-        passive: true
-      });
-      $portfolioTrack.get(0).addEventListener('touchmove', moveTouchDrag, {
-        passive: false
-      });
-      $portfolioTrack.get(0).addEventListener('touchend', finishTouchDrag);
-      $portfolioTrack.get(0).addEventListener('touchcancel', finishTouchDrag);
-    }
+    if (trackNode) {
+      if (window.PointerEvent) {
+        trackNode.addEventListener('pointerdown', function(event) {
+          if (event.pointerType === 'mouse' && event.button !== 0) {
+            return;
+          }
 
-    updatePortfolioArrows();
-    window.setTimeout(updatePortfolioArrows, 120);
+          startDrag(event);
+        });
+
+        trackNode.addEventListener('pointermove', moveDrag);
+        trackNode.addEventListener('pointerup', finishDrag);
+        trackNode.addEventListener('pointercancel', finishDrag);
+      } else {
+        trackNode.addEventListener('touchstart', function(event) {
+          if (!event.touches || !event.touches.length) {
+            return;
+          }
+
+          startDrag(event.touches[0]);
+        }, {
+          passive: true
+        });
+        trackNode.addEventListener('touchmove', function(event) {
+          if (!event.touches || !event.touches.length) {
+            return;
+          }
+
+          moveTrack(event.touches[0].clientX, event.touches[0].clientY, event);
+        }, {
+          passive: false
+        });
+        trackNode.addEventListener('touchend', finishDrag);
+        trackNode.addEventListener('touchcancel', finishDrag);
+
+        trackNode.addEventListener('mousedown', function(event) {
+          if (event.button !== 0) {
+            return;
+          }
+
+          startDrag(event);
+        });
+
+        window.addEventListener('mousemove', moveDrag);
+        window.addEventListener('mouseup', finishDrag);
+      }
+
+      trackNode.addEventListener('dragstart', function(event) {
+        event.preventDefault();
+      });
+    }
   }
 
   var $contactForm = $('#contact-form');

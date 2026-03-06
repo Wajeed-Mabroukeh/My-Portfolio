@@ -328,6 +328,24 @@ a.back-to-top:hover, a.back-to-top:focus {
   left: 77px;
 }
 
+.about-profile .pro-titlel {
+  font-weight: 700;
+  color: #040404;
+  position: relative;
+  width: 120px;
+  display: inline-block;
+  margin-bottom: 5px;
+}
+
+
+.about-profile .pro-titlel:after {
+  position: absolute;
+  content: ':';
+  color: #040404;
+  font-size: 14px;
+  left: 91px;
+}
+
 .about-profile .admin-sign {
   position: absolute;
   right: 45px;
@@ -795,125 +813,91 @@ a.back-to-top:hover, a.back-to-top:focus {
 
 .portfolio-slider-wrap {
   position: relative;
-  padding-left: 58px;
-  padding-right: 58px;
+  padding-left: 0;
+  padding-right: 0;
 }
 
-#portfolio.portfolio-horizontal {
-  display: flex;
-  justify-content: flex-start;
-  flex-wrap: nowrap;
-  gap: 20px;
+.portfolio-scroll-viewport {
   overflow-x: auto;
   overflow-y: hidden;
-  scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  padding: 4px 0 12px;
-  scroll-padding-left: 12px;
-  scroll-padding-right: 12px;
+  overscroll-behavior-x: contain;
+  cursor: grab;
+  touch-action: pan-y;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #00b4d9 rgba(0, 0, 0, 0.08);
+  scrollbar-gutter: stable both-edges;
+  padding: 6px 8px 14px;
+}
+
+#portfolio.portfolio-scroll {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 20px;
+  min-width: 100%;
+  width: max-content;
   margin-left: 0;
   margin-right: 0;
 }
 
-#portfolio.portfolio-horizontal.is-touch-dragging {
-  scroll-snap-type: none;
+.portfolio-scroll-viewport.is-dragging {
+  cursor: grabbing;
 }
 
-#portfolio.portfolio-horizontal .mix {
+.portfolio-scroll-viewport.is-dragging * {
+  user-select: none;
+}
+
+.portfolio-scroll-viewport::-webkit-scrollbar {
+  height: 8px;
+}
+
+.portfolio-scroll-viewport::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 999px;
+}
+
+.portfolio-scroll-viewport::-webkit-scrollbar-thumb {
+  background: #00b4d9;
+  border-radius: 999px;
+}
+
+#portfolio.portfolio-scroll .mix {
   flex: 0 0 calc((100% - 40px) / 3);
   width: calc((100% - 40px) / 3);
   max-width: calc((100% - 40px) / 3);
+  float: none;
   padding: 0;
   scroll-snap-align: start;
 }
 
-#portfolio.portfolio-horizontal .shot-item {
+#portfolio.portfolio-scroll .portfolio-item {
+  height: 100%;
+}
+
+#portfolio.portfolio-scroll .shot-item {
   margin-right: 0;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-#portfolio.portfolio-horizontal .shot-item:hover {
+#portfolio.portfolio-scroll .shot-item:hover {
   transform: scale(1.02);
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
 }
 
-#portfolio.portfolio-horizontal::-webkit-scrollbar {
+.portfolio-swipe-hint {
   display: none;
-  width: 0;
-  height: 0;
-}
-
-.portfolio-arrow {
-  position: absolute;
-  top: 50%;
-  width: 46px;
-  height: 46px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(0, 180, 217, 0.95);
-  color: #fff;
-  font-size: 18px;
-  line-height: 1;
-  display: -webkit-flex;
-  display: flex;
-  -webkit-align-items: center;
-  align-items: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-  transform: translateY(-50%) scale(0.96);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
-  z-index: 5;
-}
-
-.portfolio-arrow-prev {
-  left: 8px;
-}
-
-.portfolio-arrow-next {
-  right: 8px;
-}
-
-.portfolio-slider-wrap.has-arrows:hover .portfolio-arrow {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(-50%) scale(1);
-}
-
-.portfolio-arrow:hover {
-  background: #0292af;
-}
-
-.portfolio-arrow:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(0, 180, 217, 0.35);
-}
-
-.portfolio-slider-wrap:not(.has-arrows) .portfolio-arrow {
-  display: none;
-}
-
-.portfolio-slider-wrap:not(.has-arrows) #portfolio.portfolio-horizontal {
-  justify-content: center;
-  overflow-x: hidden;
-}
-
-.portfolio-arrow.is-disabled,
-.portfolio-slider-wrap.has-arrows:hover .portfolio-arrow.is-disabled {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-50%) scale(0.9);
+  margin: 8px 0 0;
+  text-align: center;
+  color: #00b4d9;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
 }
 
 @media (max-width: 991px) {
-  #portfolio.portfolio-horizontal .mix {
+  #portfolio.portfolio-scroll .mix {
     flex-basis: calc((100% - 20px) / 2);
     width: calc((100% - 20px) / 2);
     max-width: calc((100% - 20px) / 2);
@@ -921,37 +905,50 @@ a.back-to-top:hover, a.back-to-top:focus {
 }
 
 @media (max-width: 767px) {
-  #portfolio.portfolio-horizontal .mix {
-    flex-basis: 82vw;
-    width: 82vw;
-    max-width: 82vw;
+  .portfolio-scroll-viewport {
+    padding-left: 2px;
+    padding-right: 2px;
+    padding-bottom: 10px;
   }
 
-  .portfolio-slider-wrap {
-    padding-left: 12px;
-    padding-right: 12px;
+  #portfolio.portfolio-scroll {
+    gap: 14px;
   }
 
-  .portfolio-arrow {
-    width: 40px;
-    height: 40px;
-    font-size: 16px;
+  #portfolio.portfolio-scroll .mix {
+    flex-basis: 78vw;
+    width: 78vw;
+    max-width: 78vw;
+  }
+}
+
+@media (max-width: 575px) {
+  .portfolio-scroll-viewport {
+    padding-bottom: 8px;
+  }
+
+  #portfolio.portfolio-scroll .mix {
+    flex-basis: clamp(200px, 72vw, 280px);
+    width: clamp(200px, 72vw, 280px);
+    max-width: clamp(200px, 72vw, 280px);
   }
 }
 
 @media (hover: none), (pointer: coarse) {
-  .portfolio-slider-wrap {
-    padding-left: 0;
-    padding-right: 0;
+  .portfolio-scroll-viewport {
+    cursor: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
-  .portfolio-slider-wrap .portfolio-arrow {
-    display: none !important;
+  .portfolio-swipe-hint {
+    display: block;
   }
 
-  #portfolio.portfolio-horizontal {
-    padding-left: 12px;
-    padding-right: 12px;
+  .portfolio-scroll-viewport::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
 
   .shot-item .overlay {
