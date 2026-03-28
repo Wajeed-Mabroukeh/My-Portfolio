@@ -9,7 +9,7 @@
    ========================================================================== */
   $('#portfolio').mixItUp();
 
-  var $portfolioTrack = $('.portfolio-scroll-viewport');
+    var $portfolioTrack = $('.portfolio-scroll-viewport');
   if ($portfolioTrack.length) {
     var dragState = {
       active: false,
@@ -126,39 +126,42 @@
     });
 
     if (trackNode) {
+      trackNode.style.scrollBehavior = 'smooth';
+
       if (window.PointerEvent) {
         trackNode.addEventListener('pointerdown', function(event) {
           if (event.pointerType === 'mouse' && event.button !== 0) {
             return;
           }
 
+          if (event.pointerType === 'touch') {
+            dragState.active = false;
+            dragState.dragging = false;
+            dragState.pointerId = null;
+            return;
+          }
+
           startDrag(event);
         });
 
-        trackNode.addEventListener('pointermove', moveDrag);
+        trackNode.addEventListener('pointermove', function(event) {
+          if (event.pointerType === 'touch') {
+            return;
+          }
+
+          moveDrag(event);
+        });
+
         trackNode.addEventListener('pointerup', finishDrag);
         trackNode.addEventListener('pointercancel', finishDrag);
       } else {
-        trackNode.addEventListener('touchstart', function(event) {
-          if (!event.touches || !event.touches.length) {
-            return;
-          }
-
-          startDrag(event.touches[0]);
+        trackNode.addEventListener('touchstart', function() {
+          dragState.active = false;
+          dragState.dragging = false;
+          dragState.pointerId = null;
         }, {
           passive: true
         });
-        trackNode.addEventListener('touchmove', function(event) {
-          if (!event.touches || !event.touches.length) {
-            return;
-          }
-
-          moveTrack(event.touches[0].clientX, event.touches[0].clientY, event);
-        }, {
-          passive: false
-        });
-        trackNode.addEventListener('touchend', finishDrag);
-        trackNode.addEventListener('touchcancel', finishDrag);
 
         trackNode.addEventListener('mousedown', function(event) {
           if (event.button !== 0) {
@@ -171,6 +174,14 @@
         window.addEventListener('mousemove', moveDrag);
         window.addEventListener('mouseup', finishDrag);
       }
+
+      trackNode.addEventListener('wheel', function() {
+        dragState.active = false;
+        dragState.dragging = false;
+        dragState.pointerId = null;
+      }, {
+        passive: true
+      });
 
       trackNode.addEventListener('dragstart', function(event) {
         event.preventDefault();
