@@ -23,8 +23,56 @@
     var clearDragClickTimer = null;
     var trackNode = $portfolioTrack.get(0);
 
+    var $portfolioPrev = $('.portfolio-arrow-prev');
+    var $portfolioNext = $('.portfolio-arrow-next');
+
+    var getScrollStep = function() {
+      if (!trackNode) {
+        return 280;
+      }
+
+      var firstCard = trackNode.querySelector('.mix');
+      if (!firstCard) {
+        return Math.max(trackNode.clientWidth * 0.8, 220);
+      }
+
+      return firstCard.offsetWidth + 20;
+    };
+
+    var updatePortfolioArrows = function() {
+      var maxScrollLeft;
+
+      if (!trackNode) {
+        return;
+      }
+
+      maxScrollLeft = trackNode.scrollWidth - trackNode.clientWidth;
+
+      if ($portfolioPrev.length) {
+        $portfolioPrev.prop('disabled', trackNode.scrollLeft <= 4);
+      }
+
+      if ($portfolioNext.length) {
+        $portfolioNext.prop('disabled', trackNode.scrollLeft >= maxScrollLeft - 4);
+      }
+    };
+
+    var scrollPortfolioBy = function(direction) {
+      if (!trackNode) {
+        return;
+      }
+
+      trackNode.scrollBy({
+        left: getScrollStep() * direction,
+        behavior: 'smooth'
+      });
+
+      window.setTimeout(updatePortfolioArrows, 250);
+    };
+
     var resetPortfolioScroll = function() {
       $portfolioTrack.scrollLeft(0);
+      window.setTimeout(updatePortfolioArrows, 80);
     };
 
     var finishDrag = function() {
@@ -44,6 +92,7 @@
       dragState.dragging = false;
       dragState.pointerId = null;
       $portfolioTrack.removeClass('is-dragging');
+      window.setTimeout(updatePortfolioArrows, 80);
     };
 
     var startDrag = function(event) {
@@ -125,6 +174,18 @@
       dragState.suppressClick = false;
     });
 
+    $portfolioTrack.on('scroll', function() {
+      updatePortfolioArrows();
+    });
+
+    $portfolioPrev.on('click', function() {
+      scrollPortfolioBy(-1);
+    });
+
+    $portfolioNext.on('click', function() {
+      scrollPortfolioBy(1);
+    });
+
     if (trackNode) {
       trackNode.style.scrollBehavior = 'smooth';
 
@@ -134,7 +195,7 @@
             return;
           }
 
-          if (event.pointerType === 'touch') {
+          if (event.pointerType !== 'mouse') {
             dragState.active = false;
             dragState.dragging = false;
             dragState.pointerId = null;
@@ -145,14 +206,24 @@
         });
 
         trackNode.addEventListener('pointermove', function(event) {
-          if (event.pointerType === 'touch') {
+          if (event.pointerType !== 'mouse') {
             return;
           }
 
           moveDrag(event);
         });
 
-        trackNode.addEventListener('pointerup', finishDrag);
+        trackNode.addEventListener('pointerup', function(event) {
+          if (event.pointerType !== 'mouse') {
+            dragState.active = false;
+            dragState.dragging = false;
+            dragState.pointerId = null;
+            return;
+          }
+
+          finishDrag();
+        });
+
         trackNode.addEventListener('pointercancel', finishDrag);
       } else {
         trackNode.addEventListener('touchstart', function() {
@@ -186,6 +257,8 @@
       trackNode.addEventListener('dragstart', function(event) {
         event.preventDefault();
       });
+
+      window.setTimeout(updatePortfolioArrows, 120);
     }
   }
 
