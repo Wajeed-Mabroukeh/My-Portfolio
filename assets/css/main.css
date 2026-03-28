@@ -962,32 +962,32 @@ a.back-to-top:hover, a.back-to-top:focus {
 
 @media (max-width: 767px) {
   .portfolio-slider-wrap {
-    padding: 0 40px;
+    padding: 0 34px;
   }
 
   .portfolio-arrow {
     display: -webkit-box;
     display: -ms-flexbox;
     display: flex;
-    width: 36px;
-    height: 36px;
-    font-size: 22px;
+    width: 32px;
+    height: 32px;
+    font-size: 20px;
   }
 
   .portfolio-scroll-viewport {
-    padding-left: 2px;
-    padding-right: 2px;
-    padding-bottom: 12px;
+    padding-left: 0;
+    padding-right: 0;
+    padding-bottom: 10px;
   }
 
   #portfolio.portfolio-scroll {
-    gap: 10px;
+    gap: 8px;
   }
 
   #portfolio.portfolio-scroll .mix {
-    flex-basis: min(280px, 100%);
-    width: min(280px, 100%);
-    max-width: min(280px, 100%);
+    flex-basis: min(250px, calc(100vw - 84px));
+    width: min(250px, calc(100vw - 84px));
+    max-width: min(250px, calc(100vw - 84px));
     margin-left: auto;
     margin-right: auto;
   }
@@ -995,19 +995,58 @@ a.back-to-top:hover, a.back-to-top:focus {
 
 @media (max-width: 575px) {
   .portfolio-slider-wrap {
-    padding: 0 34px;
+    padding: 0 28px;
   }
 
   .portfolio-arrow {
-    width: 32px;
-    height: 32px;
-    font-size: 20px;
+    width: 28px;
+    height: 28px;
+    font-size: 18px;
+  }
+
+  #portfolio.portfolio-scroll {
+    gap: 6px;
   }
 
   #portfolio.portfolio-scroll .mix {
-    flex-basis: 100%;
-    width: 100%;
-    max-width: 100%;
+    flex-basis: min(220px, calc(100vw - 70px));
+    width: min(220px, calc(100vw - 70px));
+    max-width: min(220px, calc(100vw - 70px));
+  }
+
+  .shot-item img {
+    height: 170px;
+  }
+
+  .portfolio-item .project-title {
+    font-size: 14px;
+    padding: 10px 8px 12px;
+  }
+}
+
+@media (max-width: 390px) {
+  .portfolio-slider-wrap {
+    padding: 0 24px;
+  }
+
+  .portfolio-arrow {
+    width: 26px;
+    height: 26px;
+    font-size: 16px;
+  }
+
+  #portfolio.portfolio-scroll .mix {
+    flex-basis: min(205px, calc(100vw - 60px));
+    width: min(205px, calc(100vw - 60px));
+    max-width: min(205px, calc(100vw - 60px));
+  }
+
+  .shot-item img {
+    height: 155px;
+  }
+
+  .portfolio-item .project-title {
+    font-size: 13px;
   }
 }
 
