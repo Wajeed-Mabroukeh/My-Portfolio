@@ -4,9 +4,9 @@
 This repository contains the portfolio of Wajeed Mabroukeh, showcasing various projects and skills in web development. It highlights my ability to create responsive and dynamic web applications.
 
 ## Technology Stack
-- **JavaScript**: 54.2%
-- **CSS**: 27.8%
-- **HTML**: 18%
+- **JavaScript**
+- **CSS**
+- **HTML**
 
 ## Features
 - Responsive design that works on various devices
