@@ -79,3 +79,115 @@
     margin-top: 20px;
   }
 }
+
+@media (max-width: 991px) {
+  .section-copy {
+    margin: -10px auto 34px;
+    font-size: 16px;
+    line-height: 1.75;
+    padding: 0 14px;
+  }
+
+  #hero-area .contents .head-title {
+    letter-spacing: 4px;
+  }
+
+  #hero-area .contents .hero-subtitle {
+    font-size: 21px;
+  }
+
+  .hero-stat {
+    min-width: 160px;
+  }
+
+  .contact-form-area {
+    padding: 42px 28px;
+  }
+
+  .footer-right-area {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  #hero-area .contents .hero-subtitle {
+    font-size: 18px;
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+
+  #hero-area .contents .hero-lead {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  .hero-badges {
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .hero-badges span {
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .hero-actions {
+    gap: 10px;
+  }
+
+  #hero-area .contents .hero-actions .btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .hero-stats {
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .hero-stat {
+    width: 100%;
+    max-width: 280px;
+    min-width: 0;
+  }
+
+  .services-item {
+    padding: 34px 20px 28px;
+  }
+
+  .resume-section .experience {
+    margin-top: 28px;
+  }
+
+  .contact-form-area {
+    padding: 32px 20px;
+    border-radius: 18px;
+  }
+
+  .contact-block {
+    padding-right: 0;
+  }
+
+  .contact-form-title {
+    font-size: 24px;
+  }
+
+  .footer-right-contact .single-contact {
+    padding: 14px 12px 14px 58px;
+  }
+
+  .footer-right-contact .single-contact p,
+  .footer-right-contact .single-contact p a {
+    font-size: 15px;
+  }
+
+  .footer-title {
+    font-size: 24px;
+  }
+
+  .footer-tagline {
+    font-size: 15px;
+    line-height: 1.7;
+    padding: 0 12px;
+  }
+}
