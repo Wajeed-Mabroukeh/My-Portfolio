@@ -3,10 +3,10 @@
 
   $(window).on("load", function() {
     /*
-   MixitUp
+   Project cards and filters
    ========================================================================== */
     var $portfolio = $("#portfolio");
-    var $portfolioTrack = $(".portfolio-scroll-viewport");
+    var portfolioTrack = $portfolio.get(0);
     var githubProjectsLoaded = false;
     var portfolioSource = String($portfolio.attr("data-project-source") || "").toLowerCase();
     var projectData = Array.isArray(window.portfolioProjects) ? window.portfolioProjects : [];
@@ -53,87 +53,171 @@
       return images[index % images.length];
     };
 
+    var renderFilterButton = function(filter, label, active) {
+      return '<button type="button" class="project-filter' + (active ? ' active' : '') +
+        '" data-filter="' + escapeHtml(filter) + '" aria-pressed="' + active + '">' +
+        escapeHtml(label) + '</button>';
+    };
+
+    var updateProjectScrollState = function() {
+      if (portfolioTrack) {
+        portfolioTrack.classList.toggle("is-scrollable", portfolioTrack.scrollWidth > portfolioTrack.clientWidth + 1);
+      }
+    };
+
     var renderPortfolioProjects = function(projects) {
-      var controlsHtml = ['<a class="filter active btn btn-common" data-filter="all">All</a>'];
+      var controlsHtml = [renderFilterButton("all", "All", true)];
       var categoryMap = {};
       var markup = "";
 
       projects.forEach(function(project, index) {
         var language = project.language || "Other";
         var categoryClass = slugifyCategory(project.group || language);
-        var categoryLabel = project.groupLabel || humanizeText(project.group || language || "Other");
-        var image = project.image || getProjectImage(index);
+        var categoryLabel = project.groupLabel || humanizeText(project.group || language);
+        var image = escapeHtml(project.image || getProjectImage(index));
         var description = project.summary || project.description || "Project from Wajeed Mabroukeh's GitHub portfolio.";
         var title = humanizeText(project.name || "Untitled Project");
         var repoUrl = project.repoUrl || project.html_url || "#";
-        var skills = Array.isArray(project.skills)
-          ? project.skills.filter(function(skill) {
-              return !!skill;
-            })
-          : [];
-        var metaParts = [];
+        var skills = Array.isArray(project.skills) ? project.skills.filter(Boolean) : [language];
+        var skillMarkup = skills.map(function(skill) {
+          return '<li>' + escapeHtml(skill) + '</li>';
+        }).join("");
 
-        if (!categoryMap[categoryClass]) {
-          categoryMap[categoryClass] = categoryLabel;
-        }
-
-        if (language) {
-          metaParts.push("Language: " + language);
-        }
-
-        if (skills.length) {
-          metaParts.push("Skills: " + skills.join(", "));
-        }
+        categoryMap[categoryClass] = categoryLabel;
 
         markup += [
-          '<div class="col-sm-6 col-md-4 col-lg-4 col-xl-4 mix development ' + categoryClass + '">',
-          '<div class="portfolio-item">',
-          '<div class="shot-item">',
-          '<img src="' + image + '" alt="' + escapeHtml(title) + '" />',
-          '<div class="overlay">',
-          '<div class="icons">',
-          '<a class="lightbox preview" href="' + image + '">',
-          '<i class="icon-eye"></i>',
-          "</a>",
-          '<a class="link" href="' + escapeHtml(repoUrl) + '" target="_blank" rel="noopener noreferrer">',
-          '<i class="icon-link"></i>',
-          "</a>",
-          "</div>",
-          '<p class="project-desc project-summary">' + escapeHtml(description) + "</p>",
-          (metaParts.length ? '<p class="project-desc project-meta">' + escapeHtml(metaParts.join(" | ")) + "</p>" : ""),
-          "</div>",
-          "</div>",
-          '<h3 class="project-title">' + escapeHtml(title) + "</h3>",
-          "</div>",
-          "</div>"
+          '<article class="project-card mix ' + categoryClass + '">',
+          '<a class="project-cover lightbox" href="' + image + '" aria-label="View cover for ' + escapeHtml(title) + '">',
+          '<img src="' + image + '" alt="" loading="lazy" />',
+          '</a>',
+          '<div class="project-card-body">',
+          '<h3 class="project-title">' + escapeHtml(title) + '</h3>',
+          '<p class="project-summary">' + escapeHtml(description) + '</p>',
+          '<ul class="project-skills" aria-label="Technologies">' + skillMarkup + '</ul>',
+          '<a class="project-link" href="' + escapeHtml(repoUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="View ' + escapeHtml(title) + ' on GitHub (opens in a new tab)">',
+          '<i class="fa fa-github" aria-hidden="true"></i> View on GitHub <i class="fa fa-external-link" aria-hidden="true"></i>',
+          '</a>',
+          '</div>',
+          '</article>'
         ].join("");
       });
 
-      Object.keys(categoryMap)
-        .sort()
-        .forEach(function(key) {
-          controlsHtml.push('<a class="filter btn btn-common" data-filter=".' + key + '">' + escapeHtml(categoryMap[key]) + "</a>");
-        });
+      Object.keys(categoryMap).sort().forEach(function(key) {
+        controlsHtml.push(renderFilterButton(key, categoryMap[key], false));
+      });
 
-      $(".controls").html(controlsHtml.join(""));
+      $(".project-filters").html(controlsHtml.join(""));
       $portfolio.html(markup);
+      updateProjectScrollState();
+      $portfolio.find(".lightbox").nivoLightbox({
+        effect: "fadeScale",
+        keyboardNav: true
+      });
+    };
 
-      if ($portfolio.length) {
-        if (typeof $portfolio.mixItUp === "function") {
-          $portfolio.mixItUp();
+    $(".project-filters").on("click", ".project-filter", function() {
+      var filter = $(this).attr("data-filter");
+      $(this).addClass("active").attr("aria-pressed", "true")
+        .siblings().removeClass("active").attr("aria-pressed", "false");
+
+      $portfolio.children(".mix").each(function() {
+        this.hidden = filter !== "all" && !this.classList.contains(filter);
+      });
+      portfolioTrack.scrollLeft = 0;
+      updateProjectScrollState();
+    });
+
+    if (portfolioTrack) {
+      var projectDrag = null;
+      var suppressProjectClick = false;
+
+      portfolioTrack.addEventListener("pointerdown", function(event) {
+        suppressProjectClick = false;
+        if (event.pointerType !== "mouse" || event.button !== 0 ||
+          portfolioTrack.scrollWidth <= portfolioTrack.clientWidth + 1) {
+          return;
         }
 
-        $(".lightbox").nivoLightbox({
-          effect: "fadeScale",
-          keyboardNav: true
-        });
+        projectDrag = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          startScrollLeft: portfolioTrack.scrollLeft,
+          dragging: false
+        };
+        portfolioTrack.classList.add("is-pointer-down");
+      });
 
-        $portfolioTrack.trigger("mixEnd");
-        window.setTimeout(function() {
-          $(".controls .filter.active").trigger("click");
-        }, 100);
-      }
-    };
+      window.addEventListener("pointermove", function(event) {
+        if (!projectDrag || event.pointerId !== projectDrag.pointerId) {
+          return;
+        }
+
+        var deltaX = event.clientX - projectDrag.startX;
+        var deltaY = event.clientY - projectDrag.startY;
+        if (!projectDrag.dragging) {
+          if (Math.abs(deltaX) < 7 || Math.abs(deltaX) <= Math.abs(deltaY)) {
+            return;
+          }
+          projectDrag.dragging = true;
+          portfolioTrack.classList.add("is-dragging");
+          portfolioTrack.setPointerCapture(event.pointerId);
+        }
+        event.preventDefault();
+        portfolioTrack.scrollLeft = projectDrag.startScrollLeft - deltaX;
+      }, { passive: false });
+
+      var finishProjectDrag = function(event) {
+        if (!projectDrag || (event.pointerId !== undefined && event.pointerId !== projectDrag.pointerId)) {
+          return;
+        }
+        suppressProjectClick = projectDrag.dragging;
+        projectDrag = null;
+        portfolioTrack.classList.remove("is-pointer-down", "is-dragging");
+      };
+
+      window.addEventListener("pointerup", finishProjectDrag);
+      window.addEventListener("pointercancel", finishProjectDrag);
+      window.addEventListener("blur", finishProjectDrag);
+      portfolioTrack.addEventListener("dragstart", function(event) {
+        event.preventDefault();
+      });
+      portfolioTrack.addEventListener("click", function(event) {
+        if (suppressProjectClick && event.detail > 0) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          suppressProjectClick = false;
+        }
+      }, true);
+
+      portfolioTrack.addEventListener("keydown", function(event) {
+        if (event.target !== portfolioTrack || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+          return;
+        }
+        var card = portfolioTrack.querySelector(".project-card:not([hidden])");
+        if (!card) {
+          return;
+        }
+        event.preventDefault();
+        var step = card.offsetWidth + parseFloat(getComputedStyle(portfolioTrack).columnGap);
+        var target = portfolioTrack.scrollLeft;
+        if (event.key === "Home") {
+          target = 0;
+        } else if (event.key === "End") {
+          target = portfolioTrack.scrollWidth - portfolioTrack.clientWidth;
+        } else {
+          target += event.key === "ArrowRight" ? step : -step;
+        }
+        var isArrowKey = event.key === "ArrowRight" || event.key === "ArrowLeft";
+        var animate = isArrowKey && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        portfolioTrack.scrollTo({
+          left: target,
+          behavior: animate ? "smooth" : "auto"
+        });
+      });
+
+      window.addEventListener("resize", updateProjectScrollState);
+    }
 
     var renderGitHubProjects = function(repositories) {
       var mappedProjects = repositories.map(function(repo, index) {
@@ -197,272 +281,21 @@
       loadGitHubProjects();
     }
 
-    if ($portfolio.length && typeof $portfolio.mixItUp === "function") {
-      $portfolio.mixItUp();
-    }
+    var hero = document.getElementById("hero-area");
+    var profile = document.querySelector(".scroll-profile");
+    var navbar = document.querySelector(".scrolling-navbar");
 
-    if (!$portfolioTrack.length) {
-      $portfolioTrack = $(".portfolio-scroll-viewport");
-    }
+    var updateScrollProfile = function() {
+      var navBottom = navbar.getBoundingClientRect().bottom;
+      var visible = hero.getBoundingClientRect().bottom <= navBottom + 1;
+      profile.classList.toggle("is-visible", visible);
+      profile.setAttribute("aria-hidden", String(!visible));
+    };
 
-    if ($portfolioTrack.length) {
-      var dragState = {
-        active: false,
-        dragging: false,
-        pointerId: null,
-        startX: 0,
-        startY: 0,
-        startScrollLeft: 0,
-        suppressClick: false
-      };
-      var clearDragClickTimer = null;
-      var trackNode = $portfolioTrack.get(0);
-
-      var $portfolioPrev = $(".portfolio-arrow-prev");
-      var $portfolioNext = $(".portfolio-arrow-next");
-
-      var getScrollStep = function() {
-        if (!trackNode) {
-          return 280;
-        }
-
-        var firstCard = trackNode.querySelector(".mix");
-        if (!firstCard) {
-          return Math.max(trackNode.clientWidth * 0.8, 220);
-        }
-
-        return firstCard.offsetWidth + 20;
-      };
-
-      var updatePortfolioArrows = function() {
-        var maxScrollLeft;
-
-        if (!trackNode) {
-          return;
-        }
-
-        maxScrollLeft = trackNode.scrollWidth - trackNode.clientWidth;
-
-        if ($portfolioPrev.length) {
-          $portfolioPrev.prop("disabled", trackNode.scrollLeft <= 4);
-        }
-
-        if ($portfolioNext.length) {
-          $portfolioNext.prop("disabled", trackNode.scrollLeft >= maxScrollLeft - 4);
-        }
-      };
-
-      var scrollPortfolioBy = function(direction) {
-        if (!trackNode) {
-          return;
-        }
-
-        trackNode.scrollBy({
-          left: getScrollStep() * direction,
-          behavior: "smooth"
-        });
-
-        window.setTimeout(updatePortfolioArrows, 250);
-      };
-
-      var resetPortfolioScroll = function() {
-        $portfolioTrack.scrollLeft(0);
-        window.setTimeout(updatePortfolioArrows, 80);
-      };
-
-      var finishDrag = function() {
-        if (!dragState.active) {
-          return;
-        }
-
-        if (dragState.dragging) {
-          dragState.suppressClick = true;
-          window.clearTimeout(clearDragClickTimer);
-          clearDragClickTimer = window.setTimeout(function() {
-            dragState.suppressClick = false;
-          }, 180);
-        }
-
-        dragState.active = false;
-        dragState.dragging = false;
-        dragState.pointerId = null;
-        $portfolioTrack.removeClass("is-dragging");
-        window.setTimeout(updatePortfolioArrows, 80);
-      };
-
-      var startDrag = function(event) {
-        if (!event || !trackNode) {
-          return;
-        }
-
-        dragState.active = true;
-        dragState.dragging = false;
-        dragState.pointerId = typeof event.pointerId === "number" ? event.pointerId : null;
-        dragState.startX = event.clientX;
-        dragState.startY = event.clientY;
-        dragState.startScrollLeft = trackNode.scrollLeft;
-        $portfolioTrack.addClass("is-dragging");
-
-        if (typeof event.pointerId === "number" && trackNode.setPointerCapture) {
-          trackNode.setPointerCapture(event.pointerId);
-        }
-      };
-
-      var moveTrack = function(clientX, clientY, cancelEvent) {
-        var deltaX;
-        var deltaY;
-
-        if (!dragState.active || !trackNode) {
-          return;
-        }
-
-        deltaX = clientX - dragState.startX;
-        deltaY = clientY - dragState.startY;
-
-        if (!dragState.dragging) {
-          if (Math.abs(deltaX) < 8) {
-            return;
-          }
-
-          if (Math.abs(deltaY) > Math.abs(deltaX)) {
-            finishDrag();
-            return;
-          }
-
-          dragState.dragging = true;
-        }
-
-        if (cancelEvent && cancelEvent.cancelable) {
-          cancelEvent.preventDefault();
-        }
-
-        trackNode.scrollLeft = dragState.startScrollLeft - deltaX;
-      };
-
-      var moveDrag = function(event) {
-        if (!event) {
-          return;
-        }
-
-        if (dragState.pointerId !== null && event.pointerId !== dragState.pointerId) {
-          return;
-        }
-
-        moveTrack(event.clientX, event.clientY, event);
-      };
-
-      $portfolioTrack.on("mixEnd", function() {
-        window.setTimeout(resetPortfolioScroll, 80);
-      });
-
-      $(document).on("click", ".controls .filter", function() {
-        window.setTimeout(resetPortfolioScroll, 350);
-      });
-
-      $portfolioTrack.on("click", "a", function(event) {
-        if (!dragState.suppressClick) {
-          return;
-        }
-
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        dragState.suppressClick = false;
-      });
-
-      $portfolioTrack.on("scroll", function() {
-        updatePortfolioArrows();
-      });
-
-      $portfolioPrev.on("click", function() {
-        scrollPortfolioBy(-1);
-      });
-
-      $portfolioNext.on("click", function() {
-        scrollPortfolioBy(1);
-      });
-
-      if (trackNode) {
-        trackNode.style.scrollBehavior = "smooth";
-
-        if (window.PointerEvent) {
-          trackNode.addEventListener("pointerdown", function(event) {
-            if (event.pointerType === "mouse" && event.button !== 0) {
-              return;
-            }
-
-            if (event.pointerType !== "mouse") {
-              dragState.active = false;
-              dragState.dragging = false;
-              dragState.pointerId = null;
-              return;
-            }
-
-            startDrag(event);
-          });
-
-          trackNode.addEventListener("pointermove", function(event) {
-            if (event.pointerType !== "mouse") {
-              return;
-            }
-
-            moveDrag(event);
-          });
-
-          trackNode.addEventListener("pointerup", function(event) {
-            if (event.pointerType !== "mouse") {
-              dragState.active = false;
-              dragState.dragging = false;
-              dragState.pointerId = null;
-              return;
-            }
-
-            finishDrag();
-          });
-
-          trackNode.addEventListener("pointercancel", finishDrag);
-        } else {
-          trackNode.addEventListener(
-            "touchstart",
-            function() {
-              dragState.active = false;
-              dragState.dragging = false;
-              dragState.pointerId = null;
-            },
-            {
-              passive: true
-            }
-          );
-
-          trackNode.addEventListener("mousedown", function(event) {
-            if (event.button !== 0) {
-              return;
-            }
-
-            startDrag(event);
-          });
-
-          window.addEventListener("mousemove", moveDrag);
-          window.addEventListener("mouseup", finishDrag);
-        }
-
-        trackNode.addEventListener(
-          "wheel",
-          function() {
-            dragState.active = false;
-            dragState.dragging = false;
-            dragState.pointerId = null;
-          },
-          {
-            passive: true
-          }
-        );
-
-        trackNode.addEventListener("dragstart", function(event) {
-          event.preventDefault();
-        });
-
-        window.setTimeout(updatePortfolioArrows, 120);
-      }
+    if (hero && profile && navbar) {
+      window.addEventListener("scroll", updateScrollProfile, { passive: true });
+      window.addEventListener("resize", updateScrollProfile);
+      updateScrollProfile();
     }
 
     var $contactForm = $("#contact-form");

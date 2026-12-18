@@ -164,6 +164,21 @@
     </header>
     <!-- Header Area wrapper End -->
 
+    <aside class="scroll-profile" aria-label="Quick profile" aria-hidden="true">
+      <div class="scroll-profile-identity">
+        <span class="scroll-profile-mark" aria-hidden="true">WM</span>
+        <div>
+          <strong>Wajeed Mabroukeh</strong>
+          <span class="scroll-profile-role">Software Engineer</span>
+        </div>
+      </div>
+      <div class="scroll-profile-details">
+        <span class="scroll-profile-education"><i class="fa fa-graduation-cap" aria-hidden="true"></i> Computer Engineering · An-Najah</span>
+        <span><i class="fa fa-code" aria-hidden="true"></i> .NET / C#</span>
+        <span><i class="fa fa-map-marker" aria-hidden="true"></i> Nablus, Palestine</span>
+      </div>
+    </aside>
+
     <!-- About Section Start -->
     <section id="about" class="section-padding about-section">
       <div class="container">
@@ -212,7 +227,7 @@
                   <p>Connecting frontend interfaces, business logic, and third-party integrations into usable products.</p>
                 </div>
                 <div class="about-highlight-card">
-                  <div class="about-highlight-icon"><i class="fa fa-microchip"></i></div>
+                  <div class="about-highlight-icon"><i class="fa fa-cogs" aria-hidden="true"></i></div>
                   <h4>Engineering Mindset</h4>
                   <p>Applying analytical thinking from software, verification, networking, and technical support work.</p>
                 </div>
@@ -245,8 +260,10 @@
                 </div>
               </div>
 
-              <a href="assets/resume/Wajeed Mabroukeh Resume.pdf" download="Wajeed Mabroukeh Resume.pdf" class="btn btn-common"><i class="icon-paper-clip"></i> Download Resume</a>
-              <a href="#contact" class="btn btn-danger"><i class="icon-speech"></i> Let&rsquo;s Talk</a>
+              <div class="about-actions">
+                <a href="assets/resume/Wajeed Mabroukeh Resume.pdf" download="Wajeed Mabroukeh Resume.pdf" class="btn btn-common">Download Resume</a>
+                <a href="#contact" class="btn btn-border">Let&rsquo;s Talk</a>
+              </div>
             </div>
           </div>   
         </div>
@@ -392,161 +409,9 @@
       <div class="container">        
         <h2 class="section-title wow flipInX" data-wow-delay="0.4s">Selected Projects</h2>
         <p class="section-copy wow fadeInUp" data-wow-delay="0.45s">A curated portfolio of backend, frontend, full-stack, desktop, and mobile projects drawn from my practical work and GitHub repositories.</p>
-        <div class="row">          
-          <div class="col-md-12">
-            <!-- Portfolio Controller/Buttons -->
-            <div class="controls text-center">
-              <a class="filter active btn btn-common" data-filter="all">
-                All 
-              </a>
-              <a class="filter btn btn-common" data-filter=".backend">
-                Backend 
-              </a>
-              <a class="filter btn btn-common" data-filter=".full-stack">
-                Full Stack
-              </a>
-              <a class="filter btn btn-common" data-filter=".frontend">
-                Frontend 
-              </a>
-              <a class="filter btn btn-common" data-filter=".mobile">
-                Mobile 
-              </a>
-              <a class="filter btn btn-common" data-filter=".desktop">
-                Desktop 
-              </a>
-            </div>
-            <!-- Portfolio Controller/Buttons Ends-->
-          </div>
-
-          <!-- Portfolio Recent Projects -->
-          <div class="portfolio-slider-wrap wow fadeInDown" data-wow-delay="0.4s">
-            <button type="button" class="portfolio-arrow portfolio-arrow-prev" aria-label="Scroll portfolio left">
-              <i class="fa fa-angle-left"></i>
-            </button>
-            <div class="portfolio-scroll-viewport">
-            <div id="portfolio" class="row portfolio-scroll" data-project-source="file">
-            <div class="col-sm-6 col-md-4 col-lg-4 col-xl-4 mix development print">
-              <div class="portfolio-item">
-                <div class="shot-item">
-                  <img src="assets/img/gallery/img-1.jpg" alt="Travel and Accommodation Booking Platform" />  
-                  <div class="overlay">
-                    <div class="icons">
-                      <a class="lightbox preview" href="assets/img/gallery/img-1.jpg">
-                        <i class="icon-eye"></i>
-                      </a>
-                      <a class="link" href="https://github.com/Wajeed-Mabroukeh/FinalProjcetTariningFTS.git">
-                        <i class="icon-link"></i>
-                      </a>
-                    </div>
-                    <p class="project-desc">This project is a application developed in C# (ASP.NET Core) for FTS company as part of backend developer training.</p>
-                  </div>
-                </div>
-                <h3 class="project-title">Travel and Accommodation Booking Platform</h3>
-              </div>
-            </div>
-            <div class="col-sm-6 col-md-4 col-lg-4 col-xl-4 mix development print">
-              <div class="portfolio-item">
-                <div class="shot-item">
-                  <img src="assets/img/gallery/img-2.jpg" alt="University Management System"/> 
-                  <div class="overlay">
-                    <div class="icons">
-                      <a class="lightbox preview" href="assets/img/gallery/img-2.jpg">
-                        <i class="icon-eye"></i>
-                      </a>
-                      <a class="link" href="https://github.com/Wajeed-Mabroukeh/University-Management-System.git">
-                        <i class="icon-link"></i>
-                      </a>
-                    </div>
-                    <p class="project-desc">The University Management System is a backend application built with ASP.NET Core Web API (ASP.NET 6+) designed to manage course classes and student enrollment. It is architected to serve multiple client applications.</p>
-                  </div>
-                </div>
-                <h3 class="project-title">University Management System</h3>
-              </div>
-            </div>
-            <div class="col-sm-6 col-md-4 col-lg-4 col-xl-4 mix development">
-              <div class="portfolio-item">
-                <div class="shot-item">
-                  <img src="assets/img/gallery/img-3.jpg" alt="Task Manager App project"/> 
-                  <div class="overlay">
-                    <div class="icons">
-                      <a class="lightbox preview" href="assets/img/gallery/img-3.jpg">
-                        <i class="icon-eye"></i>
-                      </a>
-                      <a class="link" href="#">
-                        <i class="icon-link"></i>
-                      </a>
-                    </div>
-                    <p class="project-desc">Productivity app layout focused on quick actions and clarity.</p>
-                  </div>
-                </div>
-                <h3 class="project-title">Task Manager App</h3>
-              </div>
-            </div>
-            <div class="col-sm-6 col-md-4 col-lg-4 col-xl-4 mix development design">
-              <div class="portfolio-item">
-                <div class="shot-item">
-                  <img src="assets/img/gallery/img-4.jpg" alt="Landing Page Redesign project" /> 
-                  <div class="overlay">
-                    <div class="icons">
-                      <a class="lightbox preview" href="assets/img/gallery/img-4.jpg">
-                        <i class="icon-eye"></i>
-                      </a>
-                      <a class="link" href="#">
-                        <i class="icon-link"></i>
-                      </a>
-                    </div>
-                    <p class="project-desc">Modern landing page refresh to improve engagement and conversion.</p>
-                  </div>
-                </div>
-                <h3 class="project-title">Landing Page Redesign</h3>
-              </div>
-            </div>
-            <div class="col-sm-6 col-md-4 col-lg-4 col-xl-4 mix development">
-              <div class="portfolio-item">
-                <div class="shot-item">
-                  <img src="assets/img/gallery/img-5.jpg" alt="Portfolio Web UI project" /> 
-                  <div class="overlay">
-                    <div class="icons">
-                      <a class="lightbox preview" href="assets/img/gallery/img-5.jpg">
-                        <i class="icon-eye"></i>
-                      </a>
-                      <a class="link" href="#">
-                        <i class="icon-link"></i>
-                      </a>
-                    </div>
-                    <p class="project-desc">Personal portfolio interface built for performance and readability.</p>
-                  </div>
-                </div>
-                <h3 class="project-title">Portfolio Web UI</h3>
-              </div>
-            </div>
-            <div class="col-sm-6 col-md-4 col-lg-4 col-xl-4 mix print design">
-              <div class="portfolio-item">
-                <div class="shot-item">
-                  <img src="assets/img/gallery/img-6.jpg" alt="Print Campaign Layout project"/>
-                  <div class="overlay">
-                    <div class="icons">
-                      <a class="lightbox preview" href="assets/img/gallery/img-6.jpg">
-                        <i class="icon-eye"></i>
-                      </a>
-                      <a class="link" href="#">
-                        <i class="icon-link"></i>
-                      </a>
-                    </div>
-                    <p class="project-desc">Print-ready campaign composition with clear hierarchy and contrast.</p>
-                  </div>
-                </div>
-                <h3 class="project-title">Print Campaign Layout</h3>
-              </div>
-            </div>
-            </div>
-            </div>
-            <button type="button" class="portfolio-arrow portfolio-arrow-next" aria-label="Scroll portfolio right">
-              <i class="fa fa-angle-right"></i>
-            </button>
-            <p class="portfolio-swipe-hint">Swipe left or right to see more projects</p>
-          </div>
-        </div>
+        <div class="controls project-filters" role="group" aria-label="Filter projects"></div>
+        <div id="portfolio" class="project-grid" data-project-source="file" role="region" aria-label="Projects, scroll horizontally with the arrow keys" tabindex="0"></div>
+        <noscript><p class="text-center">Enable JavaScript to browse the project cards, or visit <a href="https://github.com/Wajeed-Mabroukeh">my GitHub profile</a>.</p></noscript>
       </div>
       <!-- Container Ends -->
     </section>
@@ -752,7 +617,6 @@
     <script src="assets/js/jquery-min.js"></script>
     <script src="assets/js/popper.min.js"></script>
     <script src="assets/js/bootstrap.min.js"></script>
-    <script src="assets/js/jquery.mixitup.js"></script>
     <script src="assets/js/jquery.counterup.min.js"></script>
     <script src="assets/js/waypoints.min.js"></script>
     <script src="assets/js/wow.js"></script>

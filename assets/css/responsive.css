@@ -131,11 +131,13 @@
     max-width: 280px;
   }
 
-  .hero-actions {
+  .hero-actions,
+  .about-actions {
     gap: 10px;
   }
 
-  #hero-area .contents .hero-actions .btn {
+  #hero-area .contents .hero-actions .btn,
+  .profile-wrapper .about-actions .btn {
     width: 100%;
     min-width: 0;
   }
@@ -189,5 +191,122 @@
     font-size: 15px;
     line-height: 1.7;
     padding: 0 12px;
+  }
+}
+
+/* Reserve room for the 256px profile card and its side spacing on desktop. */
+@media (min-width: 992px) {
+  body > .section-padding {
+    padding-right: clamp(0px, calc(1728px - 100vw), 288px);
+  }
+
+  .scroll-profile {
+    position: fixed;
+    z-index: 100;
+    top: 96px;
+    right: max(16px, calc((100vw - 1728px) / 2));
+    width: 256px;
+    margin: 0;
+  }
+
+  .scroll-profile-details {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 1199px) {
+  .project-grid {
+    --project-card-width: calc((100% - var(--project-gap)) / 2);
+  }
+}
+
+@media (max-width: 767px) {
+  .project-grid {
+    --project-gap: 14px;
+  }
+
+  .scroll-profile {
+    max-width: 510px;
+  }
+}
+
+@media (max-width: 319px) {
+  .scroll-profile {
+    width: calc(100% - 20px);
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 279px) {
+  .scroll-profile-education {
+    white-space: normal;
+  }
+}
+
+@media (min-width: 360px) and (max-width: 575px) {
+  .project-card {
+    padding: 8px;
+    border-radius: 14px;
+  }
+
+  .project-cover {
+    border-radius: 6px;
+  }
+
+  .project-card-body {
+    padding: 10px 1px 2px;
+    gap: 10px;
+  }
+
+  .project-title {
+    font-size: 16px;
+  }
+
+  .project-summary {
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .project-skills {
+    gap: 4px;
+  }
+
+  .project-skills li {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+
+  .project-link {
+    width: 100%;
+    justify-content: center;
+    padding: 7px 5px;
+    gap: 5px;
+    font-size: 12.5px;
+  }
+
+  .project-link .fa-external-link {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .project-grid {
+    --project-card-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-profile,
+  .project-filter,
+  .project-link,
+  #hero-area .contents .hero-actions .btn,
+  .profile-wrapper .about-actions .btn {
+    transition: none;
+    transform: none;
+  }
+
+  #hero-area .contents .hero-actions .btn:active,
+  .profile-wrapper .about-actions .btn:active {
+    transform: none;
   }
 }
